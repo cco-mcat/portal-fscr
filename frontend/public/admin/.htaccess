@@ -1,9 +1,0 @@
-# Ver out/login/.htaccess para la explicación completa del problema
-# (DirectorySlash heredado de la raíz + carpeta sin index.html = loop).
-DirectorySlash Off
-
-<IfModule mod_rewrite.c>
-RewriteEngine On
-RewriteCond %{REQUEST_URI} ^/admin/?$
-RewriteRule ^.*$ /admin.html [L]
-</IfModule>

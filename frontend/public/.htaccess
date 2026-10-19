@@ -1,23 +1,37 @@
-# Export estático de Next.js: /login es login.html, pero también existe la
-# carpeta login/ (payloads RSC) sin index.html → Apache redirige a /login/ y
-# responde 403. Se sirve la página .html antes de que Apache mire el directorio.
+# Export estático de Next.js servido en la raíz de un cPanel que también
+# aloja otros proyectos hermanos (ej. /electrohuila, /alertasfscr) como
+# carpetas propias con su índice adentro.
+#
+# Problema: rutas de este export como /login o /admin no tienen index.html
+# dentro de su carpeta (out/login/, out/admin/ solo traen payloads RSC de
+# navegación interna) — la página real es el archivo hermano login.html.
+# Si se deja que Apache maneje esas carpetas con su comportamiento normal
+# (DirectorySlash On, que es lo que necesitan /electrohuila y compañía para
+# redirigir bien a su propio índice), termina en 403 o en loop de redirects
+# para /login y /admin. Por eso DirectorySlash va apagado globalmente y acá
+# abajo se reimplementa a mano, excluyendo explícitamente esas rutas.
+DirectorySlash Off
 Options -Indexes
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
-# /login/ y /admin(/credenciales)?/ se resuelven en su propio .htaccess
-# (out/login/.htaccess, out/admin/.htaccess) — esta regla general no debe
-# tocarlos o compite con esas reglas y vuelve el loop de redirects.
-RewriteCond %{REQUEST_URI} !^/(login|admin)(/credenciales)?/?$
+# Rutas propias de este export sin index.html adentro: van directo a su
+# .html hermano, venga la petición con o sin barra final.
+RewriteRule ^admin/credenciales/?$ /admin/credenciales.html [L]
+RewriteRule ^admin/?$ /admin.html [L]
+RewriteRule ^login/?$ /login.html [L]
 
-# /x/ -> /x (para el resto de rutas: /electrohuila/, etc.)
-RewriteCond %{REQUEST_URI} ^/(.+)/$
-RewriteCond %{DOCUMENT_ROOT}/%1.html -f
-RewriteRule ^(.+)/$ /$1 [R=301,L]
+# Cualquier otra carpeta real (otros proyectos del hosting) sin barra final
+# -> se la agregamos, para que sirvan su propio índice como siempre
+# (reemplaza al DirectorySlash que apagamos arriba).
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_URI} !/$
+RewriteRule ^(.*)$ /$1/ [R=301,L]
 
-# /login -> login.html
+# Resto de páginas de este export: /x -> x.html si existe ese archivo.
 RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^(.+?)/?$ /$1.html [L]
 </IfModule>
