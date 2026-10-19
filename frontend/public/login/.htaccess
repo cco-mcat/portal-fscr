@@ -1,0 +1,14 @@
+# Esta carpeta (out/login/) la genera el export estático de Next.js solo con
+# payloads RSC de navegación interna (__next.*.txt), sin index.html. Con
+# DirectorySlash heredado de la raíz (On, necesario para que /electrohuila y
+# otros proyectos hermanos redirijan bien a su propio index), pedir /login
+# entra en loop: Apache intenta /login -> /login/ -> /login/ otra vez porque
+# nunca encuentra un índice adentro. Off aquí rompe ese loop sin afectar a
+# los demás proyectos de la raíz.
+DirectorySlash Off
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{REQUEST_URI} ^/login/?$
+RewriteRule ^.*$ /login.html [L]
+</IfModule>
