@@ -6,3 +6,9 @@ services:
     env_file: .env.local
     ports:
       - "8090:3000"
+    networks:
+      - mis-servicios_mis-servicios-net
+
+networks:
+  mis-servicios_mis-servicios-net:
+    external: true
