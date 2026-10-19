@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { obtenerSesionActual } from "@/lib/auth";
 import { listarProyectos, crearProyecto, type FondoLogo } from "@/lib/repos/proyectos";
-import { subirLogoADropbox } from "@/lib/dropbox";
+import { guardarLogo } from "@/lib/almacenamiento";
 
 // SVG incluido a pedido explícito. Un SVG puede llevar <script>/onload
 // embebido — la mitigación real NO es prohibirlo, es que el frontend
@@ -86,10 +86,10 @@ export async function POST(request: Request) {
     const extension = extensionesPorTipo[logo.type] ?? "jpg";
     const nombreArchivo = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
     try {
-      logoUrl = await subirLogoADropbox(buffer, nombreArchivo);
+      logoUrl = await guardarLogo(buffer, nombreArchivo);
     } catch {
       return NextResponse.json(
-        { error: "No se pudo subir el logo a Dropbox. Intenta de nuevo." },
+        { error: "No se pudo guardar el logo. Intenta de nuevo." },
         { status: 502 }
       );
     }

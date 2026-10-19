@@ -6,6 +6,11 @@ services:
     env_file: .env.local
     ports:
       - "8090:3000"
+    volumes:
+      # Logos subidos desde el admin — fuera de la imagen para que
+      # sobrevivan a cada rebuild. Nginx (mis-servicios) sirve /uploads/*
+      # directo desde esta misma carpeta en el host, sin pasar por Node.
+      - /root/mis-servicios/uploads/portal-fscr:/app/uploads
     networks:
       - mis-servicios_mis-servicios-net
 
