@@ -5,22 +5,27 @@
 # Problema: rutas de este export como /login o /admin no tienen index.html
 # dentro de su carpeta (out/login/, out/admin/ solo traen payloads RSC de
 # navegación interna) — la página real es el archivo hermano login.html.
-# Si se deja que Apache maneje esas carpetas con su comportamiento normal
-# (DirectorySlash On, que es lo que necesitan /electrohuila y compañía para
-# redirigir bien a su propio índice), termina en 403 o en loop de redirects
-# para /login y /admin. Por eso DirectorySlash va apagado globalmente y acá
-# abajo se reimplementa a mano, excluyendo explícitamente esas rutas.
+# Este hosting corre LiteSpeed (se delata con el header "Upgrade: h2,h2c"
+# aunque reporte "Server: Apache") — con una petición sin barra final a una
+# carpeta real sin índice, corta directo a 403 antes de intentar cualquier
+# RewriteRule que no condicione explícitamente sobre %{REQUEST_FILENAME} -d;
+# por eso cada regla de carpeta-a-archivo de abajo lleva esa condición
+# explícita en vez de confiar solo en el patrón con barra opcional.
 DirectorySlash Off
 Options -Indexes
 
 <IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteBase /
 
-# Rutas propias de este export sin index.html adentro: van directo a su
-# .html hermano, venga la petición con o sin barra final.
-RewriteRule ^admin/credenciales/?$ /admin/credenciales.html [L]
-RewriteRule ^admin/?$ /admin.html [L]
-RewriteRule ^login/?$ /login.html [L]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^admin/credenciales/?$ admin/credenciales.html [L]
+
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^admin/?$ admin.html [L]
+
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^login/?$ login.html [L]
 
 # Cualquier otra carpeta real (otros proyectos del hosting) sin barra final
 # -> se la agregamos, para que sirvan su propio índice como siempre
