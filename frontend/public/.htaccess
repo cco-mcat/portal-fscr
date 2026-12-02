@@ -40,3 +40,11 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^(.+?)/?$ /$1.html [L]
 </IfModule>
+
+# APKs descargables directo desde /apps/*.apk
+AddType application/vnd.android.package-archive .apk
+<IfModule mod_headers.c>
+<FilesMatch "\.apk$">
+  Header set Content-Disposition "attachment"
+</FilesMatch>
+</IfModule>
